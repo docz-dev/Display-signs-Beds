@@ -843,13 +843,30 @@
       const db = {};
       Object.keys(grouped).forEach(bedName => {
         const items = grouped[bedName];
-        const getCategoryStr = (cat) => {
-          if (Array.isArray(cat)) return cat.map(c => typeof c === 'object' ? (c.Value || c.value || '') : String(c)).join(' ').toLowerCase();
-          if (cat && typeof cat === 'object') return String(cat.Value || cat.value || '').toLowerCase();
-          return String(cat || 'frame').toLowerCase();
+        const parseMultiVal = (val) => {
+          if (!val) return [];
+          let v = val;
+          if (typeof v === 'string') {
+            const trimmed = v.trim();
+            if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+              try { v = JSON.parse(trimmed); } catch (e) {}
+            }
+          }
+          if (Array.isArray(v)) return v.map(c => (c && typeof c === 'object') ? (c.Value || c.value || '') : String(c)).filter(Boolean);
+          if (v && typeof v === 'object') return [v.Value || v.value || ''].filter(Boolean);
+          return String(v).split(',').map(s => s.trim()).filter(Boolean);
         };
-        const frames = items.filter(r => { const c = getCategoryStr(r.Category); return c.includes('frame') || c.includes('okvir') || c === ''; });
-        const drawers = items.filter(r => { const c = getCategoryStr(r.Category); return c.includes('drawer') || c.includes('predal'); });
+
+        const isDrawerRow = (r) => {
+          if (isYes(r.Displayed)) return false;
+          const vals = parseMultiVal(r.Category).map(s => s.toLowerCase());
+          if (vals.length === 0) return false;
+          return vals.some(v => v === 'drawers' || v === 'predali' || v === 'drawer' || v === 'predal')
+              && !vals.some(v => v.includes('frame') || v.includes('okvir') || v.includes('letven'));
+        };
+
+        const drawers = items.filter(r => isDrawerRow(r));
+        const frames = items.filter(r => !isDrawerRow(r));
         if (frames.length === 0) return;
 
         const disp = frames.find(r => isYes(r.Displayed)) || frames[0];
@@ -909,12 +926,7 @@
         const totalReg = frameReg + extraReg;
         const totalPromo = framePromo ? (framePromo + extraReg) : null;
 
-        let slatOpts = disp.SlatsOptions || [];
-        if (typeof slatOpts === 'string') {
-          slatOpts = slatOpts.split(',').map(s => s.trim()).filter(Boolean);
-        } else if (Array.isArray(slatOpts)) {
-          slatOpts = slatOpts.map(s => typeof s === 'object' ? (s.Value || s.value || '') : String(s)).filter(Boolean);
-        }
+        const slatOpts = parseMultiVal(disp.SlatsOptions);
 
         const slatsTable = [];
         slatOpts.forEach(opt => {
@@ -960,7 +972,7 @@
 
         db[bedName] = {
           title: bedName,
-          subtitle: `Posteljni okvir, ${dispDesc}`,
+          subtitle: dispDesc.toLowerCase().startsWith('posteljni okvir') ? dispDesc : `Posteljni okvir, ${dispDesc}`,
           mainPrice: formatEuroNum(totalReg),
           promoPrice: totalPromo ? formatEuroNum(totalPromo) : null,
           promoType: mapCommercialMode(disp.CommercialMessage),
