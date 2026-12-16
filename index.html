@@ -1019,7 +1019,9 @@
     async function initFromURL() {
       const statusEl = document.getElementById('sync-status');
       try {
-        const resp = await fetch('./beds-data.json?t=' + Date.now());
+        const liveUrl = 'https://raw.githubusercontent.com/docz-dev/Display-signs-Beds/main/beds-data.json?t=' + Date.now();
+        let resp = await fetch(liveUrl);
+        if (!resp.ok) resp = await fetch('./beds-data.json?t=' + Date.now());
         if (resp.ok) {
           const rows = await resp.json();
           const parsed = buildDatabaseFromLists(rows);
