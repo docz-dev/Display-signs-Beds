@@ -1,7 +1,7 @@
 [
   {
     "AddSKORVA": "Da",
-    "AddSlat": "",
+    "AddSlat": "LURÖY",
     "Bed": "FÅGELFJÄLLET",
     "Category": "[{\"@odata.type\":\"#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference\",\"Id\":-1,\"Value\":\"Letvena dna\"},{\"@odata.type\":\"#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference\",\"Id\":-1,\"Value\":\"Predali\"}]",
     "CommercialMessage": "IKEA Family",
@@ -11,7 +11,7 @@
     "Location": "16 / 08",
     "RegularPrice": "209",
     "ShowOnSign": "Da",
-    "SlatsOptions": "[{\"@odata.type\":\"#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference\",\"Id\":1,\"Value\":\"LINDBÅDEN\"}]"
+    "SlatsOptions": "[{\"@odata.type\":\"#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference\",\"Id\":1,\"Value\":\"LINDBÅDEN\"},{\"@odata.type\":\"#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference\",\"Id\":0,\"Value\":\"LURÖY\"},{\"@odata.type\":\"#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference\",\"Id\":2,\"Value\":\"LÖNSET\"},{\"@odata.type\":\"#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference\",\"Id\":3,\"Value\":\"LEIRSUND\"}]"
   },
   {
     "AddSKORVA": "",
@@ -214,7 +214,7 @@
     "AddSlat": "LURÖY",
     "Bed": "STORKLINTA",
     "Category": "[{\"@odata.type\":\"#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference\",\"Id\":0,\"Value\":\"Frame\"}]",
-    "CommercialMessage": "Brez",
+    "CommercialMessage": "IKEA Family",
     "Description": "140×200 cm, bela",
     "DiscountPrice": "",
     "Displayed": "Da",
@@ -228,7 +228,7 @@
     "AddSlat": "",
     "Bed": "STORKLINTA",
     "Category": "[{\"@odata.type\":\"#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference\",\"Id\":0,\"Value\":\"Frame\"}]",
-    "CommercialMessage": "Brez",
+    "CommercialMessage": "IKEA Family",
     "Description": "160×200 cm, bela",
     "DiscountPrice": "",
     "Displayed": "Ne",
@@ -242,7 +242,7 @@
     "AddSlat": "",
     "Bed": "STORKLINTA",
     "Category": "[{\"@odata.type\":\"#Microsoft.Azure.Connectors.SharePoint.SPListExpandedReference\",\"Id\":0,\"Value\":\"Frame\"}]",
-    "CommercialMessage": "Brez",
+    "CommercialMessage": "IKEA Family",
     "Description": "90×200 cm, imitacija hrasta",
     "DiscountPrice": "",
     "Displayed": "Ne",
