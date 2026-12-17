@@ -690,15 +690,16 @@
       // 4. Velikosti okvirjev tabela
       const sizesTbody = document.getElementById('m-sizes-tbody');
       sizesTbody.innerHTML = b.sizes.map(item => {
+        const rowMode = (currentMode !== 'regular') ? currentMode : (item.promoType && item.promoType !== 'regular' ? item.promoType : 'regular');
         let priceHtml = `<span class="ikea-bold" style="font-size: 10.5pt;">${item.reg} €</span>`;
-        if (currentMode === 'novo') {
+        if (rowMode === 'novo') {
           priceHtml = `
             <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
               <span class="badge-table badge-table-novo">Novo</span>
               <span class="ikea-bold" style="font-size: 10.5pt;">${item.reg} €</span>
             </div>
           `;
-        } else if (currentMode === 'ifam' && item.promo) {
+        } else if (rowMode === 'ifam' && item.promo) {
           priceHtml = `
             <div style="display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1;">
               <div style="display: flex; align-items: center; gap: 6px;">
@@ -708,7 +709,7 @@
               <span style="font-size: 7pt; color: #6b7280;">Redna cena: ${item.reg} €</span>
             </div>
           `;
-        } else if (currentMode === 'nlp' && item.promo) {
+        } else if (rowMode === 'nlp' && item.promo) {
           priceHtml = `
             <div style="display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1;">
               <div style="display: flex; align-items: center; gap: 6px;">
@@ -983,6 +984,7 @@
             size: f.Description || '',
             reg: formatEuroNum(parseNum(f.RegularPrice)),
             promo: f.DiscountPrice ? formatEuroNum(parseNum(f.DiscountPrice)) : null,
+            promoType: mapCommercialMode(f.CommercialMessage),
             loc: f.Location || 'obrni se na osebje'
           })),
           footnote: footnote,
@@ -1031,9 +1033,12 @@
     async function initFromURL() {
       const statusEl = document.getElementById('sync-status');
       try {
-        const liveUrl = 'https://raw.githubusercontent.com/docz-dev/Display-signs-Beds/main/beds-data.json?t=' + Date.now();
-        let resp = await fetch(liveUrl);
-        if (!resp.ok) resp = await fetch('./beds-data.json?t=' + Date.now());
+        const isGithubPages = window.location.hostname.includes('github.io');
+        const primaryUrl = isGithubPages
+          ? './beds-data.json?t=' + Date.now()
+          : 'https://raw.githubusercontent.com/docz-dev/Display-signs-Beds/main/beds-data.json?t=' + Date.now();
+        let resp = await fetch(primaryUrl);
+        if (!resp.ok && !isGithubPages) resp = await fetch('./beds-data.json?t=' + Date.now());
         if (resp.ok) {
           const rows = await resp.json();
           const parsed = buildDatabaseFromLists(rows);
