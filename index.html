@@ -803,8 +803,28 @@
       return s === 'yes' || s === 'da' || s === 'true' || s === '1';
     }
 
-    function buildDatabaseFromLists(rows) {
-      if (!Array.isArray(rows) || rows.length === 0) return null;
+    function normalizeRow(r) {
+      if (!r || typeof r !== 'object') return {};
+      return {
+        Bed: r.Bed ?? r.Title ?? r.b ?? '',
+        Category: r.Category ?? r.c ?? '',
+        Description: r.Description ?? r.d ?? '',
+        RegularPrice: r.RegularPrice ?? r.r ?? '',
+        DiscountPrice: r.DiscountPrice ?? r.p ?? '',
+        CommercialMessage: r.CommercialMessage ?? r.m ?? '',
+        Location: r.Location ?? r.l ?? '',
+        Displayed: r.Displayed ?? r.x ?? '',
+        ShowOnSign: r.ShowOnSign ?? r.s ?? '',
+        AddSKORVA: r.AddSKORVA ?? r.k ?? '',
+        AddSlat: r.AddSlat ?? r.a ?? '',
+        SlatsOptions: r.SlatsOptions ?? r.o ?? '',
+        Image: r.Image ?? r.i ?? ''
+      };
+    }
+
+    function buildDatabaseFromLists(rawRows) {
+      if (!Array.isArray(rawRows) || rawRows.length === 0) return null;
+      const rows = rawRows.map(normalizeRow);
 
       // 1. Extract _SETTINGS
       const settingsRows = rows.filter(r => String(r.Bed || r.Title || '').trim().toUpperCase() === '_SETTINGS');
