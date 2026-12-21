@@ -192,70 +192,88 @@
     .badge-table-nlp { background-color: #ee3124; }
 
     /* NADZORNA PLOŠČA NA VRHU (VIDNA SAMO NA EKRANU) */
-    .top-control-bar {
-      max-width: 210mm;
-      margin: 16px auto 0 auto;
+    .left-sidebar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      bottom: 16px;
+      width: 236px;
       background: #ffffff;
-      padding: 12px 16px;
       border-radius: 8px;
-      border: 1px solid #d2d6dc;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.10);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 100;
+      font-family: 'Noto IKEA', 'Noto Sans', Arial, sans-serif;
+    }
+    .sidebar-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-right: 4px;
+    }
+    .sidebar-bed-btn {
+      width: 100%;
+      text-align: left;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: #1f2937;
       font-size: 12px;
-    }
-    .control-btn {
-      padding: 5px 10px;
-      font-weight: 700;
-      border-radius: 4px;
-      border: 1px solid #d1d5db;
-      background: #f9fafb;
+      font-weight: 500;
       cursor: pointer;
-      font-size: 11px;
+      transition: background 0.12s, color 0.12s;
     }
-    .control-btn:hover {
+    .sidebar-bed-btn:hover {
       background: #f3f4f6;
     }
-    .control-btn-active {
-      background: #111111 !important;
-      color: #ffffff !important;
-      border-color: #111111 !important;
+    .sidebar-bed-btn.active {
+      background: #0058AB;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    @media screen {
+      body {
+        padding-left: 268px !important;
+        padding-top: 16px !important;
+        padding-bottom: 24px !important;
+      }
+    }
+    @media print {
+      body {
+        padding-left: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- NADZORNA PLOŠČA ZA PREIZKUS IN HITRI TISK (SKRITA PRI TISKU) -->
-  <div class="no-print top-control-bar">
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px;">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="width: 10px; height: 10px; border-radius: 50%; background: #10b981;"></span>
-        <strong style="font-size: 13px;">IKEA Bed Sign — Live Pilot</strong>
-        <span id="sync-status" style="color: #6b7280; font-size: 11px;">(Nalagam podatke...)</span>
+  <!-- LEVA STRANSKA VRSTICA ZA NAVIGACIJO IN TISK (SKRITA PRI TISKU) -->
+  <aside class="no-print left-sidebar">
+    <div style="border-bottom: 1px solid #e5e7eb; padding-bottom: 10px;">
+      <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 4px;">
+        <span style="width: 9px; height: 9px; border-radius: 50%; background: #10b981; flex-shrink: 0;"></span>
+        <strong style="font-size: 13px; color: #111827;">IKEA Bed Sign</strong>
       </div>
-      <button onclick="window.print()" style="background: #0058AB; color: white; padding: 6px 16px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+      <div id="sync-status" style="color: #6b7280; font-size: 11px; margin-bottom: 10px;">Nalagam podatke...</div>
+      <button onclick="window.print()" style="width: 100%; background: #0058AB; color: white; padding: 8px 12px; border: none; border-radius: 5px; font-weight: bold; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
         <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
         Natisni A4 (Ctrl+P)
       </button>
     </div>
 
-    <!-- Hiter preklop testnih modelov in komercialnih sporočil -->
-    <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px;">
-      <span style="font-weight: bold; color: #4b5563; margin-right: 4px;">Model postelje:</span>
-      <select id="bed-selector" onchange="selectBed(this.value)" class="control-btn" style="padding: 4px 8px;">
-        <option value="STORKLINTA">STORKLINTA</option>
-        <option value="NEIDEN">NEIDEN</option>
-        <option value="VEVELSTAD">VEVELSTAD</option>
-      </select>
+    <input id="bed-filter" type="text" placeholder="Išči model..." oninput="filterBedList(this.value)" style="width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 5px; font-size: 12px; outline: none;">
 
-      <span style="font-weight: bold; color: #4b5563; margin-left: 12px; margin-right: 4px;">Komercialno sporočilo:</span>
-      <button onclick="setCommercial('regular')" id="btn-mode-reg" class="control-btn control-btn-active">Redna cena</button>
-      <button onclick="setCommercial('novo')" id="btn-mode-novo" class="control-btn" style="color: #f58220; font-weight: bold;">Novo</button>
-      <button onclick="setCommercial('ifam')" id="btn-mode-ifam" class="control-btn" style="color: #0089cf; font-weight: bold;">IKEA Family cena</button>
-      <button onclick="setCommercial('nlp')" id="btn-mode-nlp" class="control-btn" style="color: #ee3124; font-weight: bold;">Nova nižja cena</button>
-      <button onclick="setCommercial('bti')" id="btn-mode-bti" class="control-btn" style="background: #fcdb03; border-color: #ee3124; color: black; font-weight: bold;">BTI</button>
-    </div>
-  </div>
+    <div id="bed-sidebar-list" class="sidebar-list"></div>
+  </aside>
 
-  <!-- A4 LIST (210 x 297 mm) -->
   <div class="a4-sheet" id="print-sheet">
 
     <!-- ZGORNJI DEL: GLAVA, VKLJUČUJE, VELIKOSTI, OPOMBA, SPODNJI TABELI -->
@@ -465,9 +483,9 @@
       <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 4px;">
         <div style="display: flex; align-items: center; gap: 10px;">
           <svg shape-rendering="crispEdges" class="w-[42px] h-[42px] flex-shrink-0" viewBox="0 0 37 37" xmlns="http://www.w3.org/2000/svg"><path fill="#000000" d="M0 0h7v1H0zM8 0h1v1H8zM10 0h2v1H10zM14 0h1v1H14zM17 0h4v1H17zM23 0h3v1H23zM28 0h1v1H28zM30,0 h7v1H30zM0 1h1v1H0zM6 1h1v1H6zM8 1h1v1H8zM11 1h1v1H11zM13 1h2v1H13zM16 1h2v1H16zM22 1h2v1H22zM25 1h3v1H25zM30 1h1v1H30zM36,1 h1v1H36zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM8 2h3v1H8zM12 2h5v1H12zM19 2h1v1H19zM21 2h1v1H21zM23 2h2v1H23zM26 2h1v1H26zM28 2h1v1H28zM30 2h1v1H30zM32 2h3v1H32zM36,2 h1v1H36zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM10 3h1v1H10zM14 3h2v1H14zM17 3h2v1H17zM24 3h3v1H24zM30 3h1v1H30zM32 3h3v1H32zM36,3 h1v1H36zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM9 4h1v1H9zM12 4h2v1H12zM17 4h1v1H17zM19 4h3v1H19zM25 4h2v1H25zM30 4h1v1H30zM32 4h3v1H32zM36,4 h1v1H36zM0 5h1v1H0zM6 5h1v1H6zM8 5h1v1H8zM10 5h3v1H10zM16 5h2v1H16zM21 5h3v1H21zM25 5h4v1H25zM30 5h1v1H30zM36,5 h1v1H36zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM16 6h1v1H16zM18 6h1v1H18zM20 6h1v1H20zM22 6h1v1H22zM24 6h1v1H24zM26 6h1v1H26zM28 6h1v1H28zM30,6 h7v1H30zM8 7h1v1H8zM10 7h2v1H10zM14 7h3v1H14zM18 7h2v1H18zM22 7h1v1H22zM24 7h2v1H24zM28 7h1v1H28zM2 8h3v1H2zM6 8h1v1H6zM8 8h2v1H8zM11 8h2v1H11zM14 8h1v1H14zM18 8h2v1H18zM21 8h4v1H21zM26 8h1v1H26zM28 8h4v1H28zM34,8 h3v1H34zM0 9h3v1H0zM5 9h1v1H5zM9 9h2v1H9zM12 9h1v1H12zM14 9h1v1H14zM20 9h1v1H20zM24 9h2v1H24zM27 9h1v1H27zM31 9h1v1H31zM34 9h2v1H34zM0 10h1v1H0zM3 10h1v1H3zM5 10h5v1H5zM11 10h1v1H11zM14 10h1v1H14zM16 10h2v1H16zM25 10h4v1H25zM30 10h2v1H30zM35,10 h2v1H35zM1 11h3v1H1zM5 11h1v1H5zM8 11h3v1H8zM15 11h3v1H15zM19 11h3v1H19zM26 11h2v1H26zM30 11h2v1H30zM35 11h1v1H35zM1 12h1v1H1zM4 12h1v1H4zM6 12h2v1H6zM9 12h1v1H9zM11 12h1v1H11zM14 12h3v1H14zM20 12h2v1H20zM24 12h7v1H24zM34 12h2v1H34zM2 13h2v1H2zM7 13h1v1H7zM15 13h1v1H15zM18 13h1v1H18zM20 13h2v1H20zM26 13h1v1H26zM29 13h1v1H29zM31 13h1v1H31zM33 13h3v1H33zM0 14h1v1H0zM2 14h3v1H2zM6 14h1v1H6zM10 14h1v1H10zM14 14h7v1H14zM22 14h4v1H22zM27 14h1v1H27zM31 14h3v1H31zM35,14 h2v1H35zM2 15h2v1H2zM5 15h1v1H5zM8 15h1v1H8zM11 15h1v1H11zM13 15h2v1H13zM16 15h2v1H16zM19 15h1v1H19zM21 15h4v1H21zM26 15h1v1H26zM28 15h2v1H28zM31 15h1v1H31zM35,15 h2v1H35zM0 16h2v1H0zM4 16h1v1H4zM6 16h2v1H6zM10 16h2v1H10zM17 16h2v1H17zM20 16h2v1H20zM25 16h2v1H25zM29 16h2v1H29zM32 16h1v1H32zM34 16h1v1H34zM36,16 h1v1H36zM1 17h1v1H1zM7 17h1v1H7zM10 17h1v1H10zM13 17h2v1H13zM16 17h1v1H16zM18 17h1v1H18zM20 17h3v1H20zM24 17h1v1H24zM31 17h1v1H31zM33 17h1v1H33zM6 18h3v1H6zM10 18h2v1H10zM16 18h2v1H16zM20 18h1v1H20zM24 18h2v1H24zM27 18h2v1H27zM31 18h1v1H31zM33,18 h4v1H33zM2 19h1v1H2zM4 19h2v1H4zM7 19h3v1H7zM12 19h1v1H12zM16 19h2v1H16zM19 19h6v1H19zM26 19h2v1H26zM30 19h1v1H30zM32 19h2v1H32zM0 20h1v1H0zM2 20h1v1H2zM6 20h4v1H6zM11 20h3v1H11zM16 20h1v1H16zM18 20h3v1H18zM25 20h3v1H25zM30,20 h7v1H30zM2 21h1v1H2zM5 21h1v1H5zM7 21h2v1H7zM12 21h2v1H12zM15 21h1v1H15zM17 21h2v1H17zM20 21h1v1H20zM22 21h2v1H22zM29 21h1v1H29zM31 21h1v1H31zM35 21h1v1H35zM1 22h8v1H1zM13 22h3v1H13zM20 22h1v1H20zM22 22h1v1H22zM24 22h1v1H24zM27 22h1v1H27zM29 22h2v1H29zM33 22h2v1H33zM36,22 h1v1H36zM0 23h3v1H0zM7 23h2v1H7zM10 23h3v1H10zM14 23h1v1H14zM16 23h2v1H16zM19 23h1v1H19zM21 23h3v1H21zM26 23h1v1H26zM29 23h3v1H29zM2 24h2v1H2zM5 24h3v1H5zM11 24h2v1H11zM18 24h1v1H18zM22 24h1v1H22zM30 24h6v1H30zM0 25h2v1H0zM3 25h3v1H3zM7 25h4v1H7zM12 25h1v1H12zM15 25h1v1H15zM20 25h3v1H20zM24 25h1v1H24zM26 25h3v1H26zM30 25h2v1H30zM0 26h1v1H0zM4 26h1v1H4zM6 26h2v1H6zM9 26h1v1H9zM11 26h2v1H11zM18 26h4v1H18zM26 26h1v1H26zM30 26h1v1H30zM32 26h2v1H32zM36,26 h1v1H36zM0 27h1v1H0zM4 27h1v1H4zM8 27h2v1H8zM11 27h1v1H11zM13 27h2v1H13zM16 27h3v1H16zM22 27h1v1H22zM24 27h1v1H24zM28 27h2v1H28zM35,27 h2v1H35zM0 28h1v1H0zM2 28h1v1H2zM4 28h4v1H4zM10 28h1v1H10zM12 28h1v1H12zM18 28h2v1H18zM24 28h2v1H24zM28 28h5v1H28zM34 28h2v1H34zM8 29h2v1H8zM14 29h1v1H14zM20 29h1v1H20zM22 29h2v1H22zM25 29h1v1H25zM27 29h2v1H27zM32 29h1v1H32zM35 29h1v1H35zM0 30h7v1H0zM10 30h1v1H10zM13 30h1v1H13zM16 30h1v1H16zM18 30h1v1H18zM20 30h2v1H20zM25 30h4v1H25zM30 30h1v1H30zM32 30h2v1H32zM35,30 h2v1H35zM0 31h1v1H0zM6 31h1v1H6zM9 31h2v1H9zM14 31h1v1H14zM16 31h1v1H16zM18 31h1v1H18zM20 31h3v1H20zM24 31h1v1H24zM26 31h1v1H26zM28 31h1v1H28zM32 31h1v1H32zM0 32h1v1H0zM2 32h3v1H2zM6 32h1v1H6zM8 32h1v1H8zM10 32h2v1H10zM15 32h1v1H15zM18 32h1v1H18zM20 32h1v1H20zM24 32h9v1H24zM34 32h2v1H34zM0 33h1v1H0zM2 33h3v1H2zM6 33h1v1H6zM8 33h2v1H8zM11 33h3v1H11zM17 33h1v1H17zM19 33h2v1H19zM27 33h1v1H27zM30 33h3v1H30zM34 33h1v1H34zM0 34h1v1H0zM2 34h3v1H2zM6 34h1v1H6zM8 34h1v1H8zM10 34h2v1H10zM14 34h1v1H14zM16 34h1v1H16zM18 34h1v1H18zM22 34h4v1H22zM29 34h1v1H29zM31 34h1v1H31zM33 34h2v1H33zM36,34 h1v1H36zM0 35h1v1H0zM6 35h1v1H6zM11 35h4v1H11zM16 35h1v1H16zM18 35h1v1H18zM22 35h2v1H22zM26 35h7v1H26zM36,35 h1v1H36zM0 36h7v1H0zM11 36h1v1H11zM14 36h1v1H14zM16 36h1v1H16zM18 36h1v1H18zM21 36h1v1H21zM23 36h4v1H23zM29 36h3v1H29zM33,36 h4v1H33z"></path></svg>
-          <p class="ikea-bold" style="font-size: 7pt; color: #000000; line-height: 1.25; margin: 0; padding: 0;">
+          <p class="ikea-regular" style="font-size: 8pt; color: #000000; line-height: 1.3; margin: 0; padding: 0; white-space: nowrap;">
             Za več informacij o storitvah skeniraj<br>
-            QR-kodo, obišči <span style="font-weight:700;">IKEA.si/storitve</span> ali<br>
+            QR-kodo, obišči <span class="ikea-bold" style="font-weight:700;">IKEA.si/storitve</span> ali<br>
             povprašaj prodajno osebje.
           </p>
         </div>
@@ -1028,7 +1046,8 @@
 
         const fallbackThumbs = (bedsDatabase[bedName] && bedsDatabase[bedName].thumbs) ? bedsDatabase[bedName].thumbs : [];
 
-        const baseSub = dispDesc.toLowerCase().startsWith('posteljni okvir') ? dispDesc : `Posteljni okvir${typeNote ? ' (' + typeNote + ')' : ''}, ${dispDesc}`;
+        const typeLabel = typeNote ? (typeNote === 'otomanska postelja' ? ', otomanska postelja' : ' ' + typeNote) : '';
+        const baseSub = dispDesc.toLowerCase().startsWith('posteljni okvir') ? dispDesc : `Posteljni okvir${typeLabel}, ${dispDesc}`;
         db[bedName] = {
           title: cleanTitle,
           subtitle: baseSub,
@@ -1058,33 +1077,32 @@
       return Object.keys(db).length > 0 ? db : null;
     }
 
-    function populateBedSelector() {
-      const sel = document.getElementById('bed-selector');
-      if (!sel) return;
-      sel.innerHTML = Object.keys(bedsDatabase).sort().map(key => `<option value="${key}">${key}</option>`).join('');
+    function populateBedSelector(filterText = '') {
+      const listEl = document.getElementById('bed-sidebar-list');
+      if (!listEl) return;
+      const q = filterText.trim().toUpperCase();
+      const keys = Object.keys(bedsDatabase).sort().filter(k => !q || k.includes(q));
+      listEl.innerHTML = keys.map(key => {
+        const isActive = currentBed && bedsDatabase[key] === currentBed;
+        return `<button onclick="selectBed('${key.replace(/'/g, "\\'")}', true)" data-bed="${key}" class="sidebar-bed-btn${isActive ? ' active' : ''}">${key}</button>`;
+      }).join('');
+    }
+
+    function filterBedList(val) {
+      populateBedSelector(val);
     }
 
     function selectBed(key, syncMode = false) {
       if (!bedsDatabase[key]) return;
       currentBed = bedsDatabase[key];
-      const sel = document.getElementById('bed-selector');
-      if (sel) sel.value = key;
-      if (syncMode && currentBed.promoType) {
-        setCommercial(currentBed.promoType);
-      } else {
-        renderActiveBed();
-      }
-    }
-
-    function setCommercial(type) {
-      currentMode = type;
-      ['btn-mode-reg', 'btn-mode-novo', 'btn-mode-ifam', 'btn-mode-nlp', 'btn-mode-bti'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.className = "control-btn";
+      document.querySelectorAll('.sidebar-bed-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-bed') === key);
       });
-      const btnId = type === 'regular' ? 'btn-mode-reg' : 'btn-mode-' + type;
-      const activeBtn = document.getElementById(btnId);
-      if (activeBtn) activeBtn.className = "control-btn control-btn-active";
+      if (syncMode && currentBed.promoType) {
+        currentMode = currentBed.promoType;
+      } else if (syncMode) {
+        currentMode = 'regular';
+      }
       renderActiveBed();
     }
 
