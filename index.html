@@ -859,7 +859,6 @@
         };
 
         const isDrawerRow = (r) => {
-          if (isYes(r.Displayed)) return false;
           const vals = parseMultiVal(r.Category).map(s => s.toLowerCase());
           if (vals.length === 0) return false;
           return vals.some(v => v === 'drawers' || v === 'predali' || v === 'drawer' || v === 'predal')
@@ -880,7 +879,11 @@
           return d.includes('prevleka') || d.includes('pregrinjalo') || d.includes('vzglavje') || d.includes('vznožna');
         };
         const disp = displayedFrames.find(r => !isAddonPart(r)) || displayedFrames[0] || frames[0];
-        const extraDisplayed = displayedFrames.filter(r => r !== disp);
+        const displayedDrawers = drawers.filter(r => isYes(r.Displayed));
+        const extraDisplayed = [
+          ...displayedFrames.filter(r => r !== disp),
+          ...displayedDrawers
+        ];
 
         const dispDesc = String(disp.Description || '');
         const isDouble140 = dispDesc.includes('140');
@@ -912,8 +915,9 @@
           const edDesc = String(ed.Description || '').trim();
           extraReg += edReg;
           if (edPromo) extraPromoDiff += (edReg - edPromo);
+          const edLabel = isDrawerRow(ed) ? `${cleanTitle} posteljni predali, ${edDesc}` : `${cleanTitle} ${edDesc}`;
           packageRows.push({
-            name: `${cleanTitle} ${edDesc}`,
+            name: edLabel,
             price: formatEuroNum(edReg),
             promo: edPromo ? formatEuroNum(edPromo) : null,
             loc: ed.Location || 'obrni se na osebje'
