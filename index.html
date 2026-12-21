@@ -870,7 +870,18 @@
         const frames = items.filter(r => !isDrawerRow(r));
         if (frames.length === 0) return;
 
-        const disp = frames.find(r => isYes(r.Displayed)) || frames[0];
+        const cleanTitle = bedName.replace(/\s*\([^)]*\)/g, '').trim();
+        const parenMatch = bedName.match(/\(([^)]+)\)/);
+        const typeNote = parenMatch ? parenMatch[1].toLowerCase() : '';
+
+        const displayedFrames = frames.filter(r => isYes(r.Displayed));
+        const isAddonPart = (r) => {
+          const d = String(r.Description || '').toLowerCase();
+          return d.includes('prevleka') || d.includes('pregrinjalo') || d.includes('vzglavje') || d.includes('vznožna');
+        };
+        const disp = displayedFrames.find(r => !isAddonPart(r)) || displayedFrames[0] || frames[0];
+        const extraDisplayed = displayedFrames.filter(r => r !== disp);
+
         const dispDesc = String(disp.Description || '');
         const isDouble140 = dispDesc.includes('140');
         const isDouble160 = dispDesc.includes('160');
@@ -884,7 +895,8 @@
         const addSlatName = String(disp.AddSlat || 'None').trim().toUpperCase();
 
         const packageRows = [];
-        const dispColor = dispDesc.split(',')[1] ? ', ' + dispDesc.split(',').slice(1).join(',').trim() : '';
+        const dispParts = dispDesc.split(',').map(s => s.trim()).filter(Boolean);
+        const dispColor = dispParts.length > 1 && !dispParts[1].toLowerCase().includes('osnovna') ? ', ' + dispParts.slice(1).join(', ') : '';
         packageRows.push({
           name: `${cleanTitle} posteljni okvir${dispColor}`,
           price: formatEuroNum(frameReg),
@@ -893,6 +905,21 @@
         });
 
         let extraReg = 0;
+        let extraPromoDiff = 0;
+        extraDisplayed.forEach(ed => {
+          const edReg = parseNum(ed.RegularPrice) || 0;
+          const edPromo = parseNum(ed.DiscountPrice);
+          const edDesc = String(ed.Description || '').trim();
+          extraReg += edReg;
+          if (edPromo) extraPromoDiff += (edReg - edPromo);
+          packageRows.push({
+            name: `${cleanTitle} ${edDesc}`,
+            price: formatEuroNum(edReg),
+            promo: edPromo ? formatEuroNum(edPromo) : null,
+            loc: ed.Location || 'obrni se na osebje'
+          });
+        });
+
         if (addSkorva) {
           extraReg += skorva.reg;
         }
@@ -925,7 +952,7 @@
         }
 
         const totalReg = frameReg + extraReg;
-        const totalPromo = framePromo ? (framePromo + extraReg) : null;
+        const totalPromo = (framePromo || extraPromoDiff > 0) ? ((framePromo || frameReg) + extraReg - extraPromoDiff) : null;
 
         const slatOpts = parseMultiVal(disp.SlatsOptions);
 
@@ -969,7 +996,7 @@
             if (!imgVal.startsWith('http') && !imgVal.startsWith('data:') && !imgVal.startsWith('./') && !imgVal.startsWith('/')) {
               imgVal = './images/' + imgVal;
             }
-            if (!thumbs.includes(imgVal) && thumbs.length < 3) {
+            if (!thumbs.includes(imgVal) && thumbs.length < 4) {
               thumbs.push(imgVal);
             }
           }
@@ -977,9 +1004,6 @@
 
         const fallbackThumbs = (bedsDatabase[bedName] && bedsDatabase[bedName].thumbs) ? bedsDatabase[bedName].thumbs : [];
 
-        const cleanTitle = bedName.replace(/\s*\([^)]*\)/g, '').trim();
-        const parenMatch = bedName.match(/\(([^)]+)\)/);
-        const typeNote = parenMatch ? parenMatch[1].toLowerCase() : '';
         const baseSub = dispDesc.toLowerCase().startsWith('posteljni okvir') ? dispDesc : `Posteljni okvir${typeNote ? ' (' + typeNote + ')' : ''}, ${dispDesc}`;
         db[bedName] = {
           title: cleanTitle,
