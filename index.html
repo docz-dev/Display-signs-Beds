@@ -467,10 +467,10 @@
     </div>
 
     <!-- SPODNJI DEL: STORITVE (50% VEČJE), PRAVA VEKTORSKA QR KODA, URADNI IKEA LOGO -->
-    <div style="border-top: 1.5px solid #000000; padding-top: 8px; margin-top: 8px;">
+    <div style="border-top: 1.5px solid #000000; padding-top: 8.5px; margin-top: 0px;">
 
       <!-- 1. VRSTICA: STORITVE V ISTI VORODAVNI LINIJI (50% VEČJE IKONE IN NAPISI) -->
-      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding-bottom: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding-bottom: 15px;">
         <span class="ikea-bold" style="font-size: 12.5pt; color: #000000; flex-shrink: 0;">Storitve:</span>
 
         <!-- Financiranje -->
@@ -945,7 +945,8 @@
         const dispDesc = String(disp.Description || '');
         const isDouble140 = dispDesc.includes('140');
         const isDouble160 = dispDesc.includes('160');
-        const isDouble = isDouble140 || isDouble160;
+        const isDouble180 = dispDesc.includes('180');
+        const isDouble = isDouble140 || isDouble160 || isDouble180;
         const slatWidthKey = isDouble140 ? '70' : (isDouble160 ? '80' : '90');
         const slatQty = isDouble ? 2 : 1;
 
